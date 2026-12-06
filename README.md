@@ -1,6 +1,6 @@
 # WAT
 
-An Android app for shape matching and circle tracing with Warli art.
+An Android app with ten Warli art tasks for fine motor skills and geometrical concepts.
 
 **Author:** Vinod Subramanian, [ORCID 0009-0003-3026-340X](https://orcid.org/0009-0003-3026-340X)
 
