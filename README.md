@@ -6,7 +6,7 @@ An Android app with ten Warli art tasks for fine motor skills and geometrical co
 
 **Affiliation:** Faculty of Disability Management and Special Education (FDMSE), Ramakrishna Mission Vivekananda Educational and Research Institute (RKMVERI), Coimbatore Campus
 
-**DOI (version 1.2):** [10.5281/zenodo.24810632](https://doi.org/10.5281/zenodo.24810632)
+**DOI (all versions):** [10.5281/zenodo.24810631](https://doi.org/10.5281/zenodo.24810631)
 
 ## Project
 
