@@ -6,7 +6,7 @@ An Android app for shape matching and circle tracing with Warli art.
 
 **Affiliation:** Faculty of Disability Management and Special Education (FDMSE), Ramakrishna Mission Vivekananda Educational and Research Institute (RKMVERI), Coimbatore Campus
 
-**DOI:** [10.5281/zenodo.24810632](https://doi.org/10.5281/zenodo.24810632)
+**DOI (version 1.2):** [10.5281/zenodo.24810632](https://doi.org/10.5281/zenodo.24810632)
 
 ## Project
 
@@ -14,12 +14,20 @@ WAT is part of the Indian Knowledge Systems (IKS) project *Effect of Warli-Art o
 
 ## What the app does
 
-1. Home page with a circle of Warli dancers in motion
-2. Drag-and-drop shape matching, with smiling or sad face feedback
-3. Circle tracing with a pen, with the same feedback
-4. "More tasks coming soon..." page with an animated Warli drummer
+A home page with a circle of Warli dancers in motion, followed by ten tasks with smiling or sad face feedback:
 
-Background music plays while the app is on screen. Requires Android 6 or newer. Version 1.2.
+1. Match the square
+2. Trace the circle
+3. Make a Warli person from shapes
+4. Trace a Warli hut
+5. Find the triangles
+6. Finish the Warli pattern
+7. Sort shapes into baskets
+8. Order trees from smallest to biggest
+9. Join the dots to make shapes
+10. Count the corners
+
+The last page shows "More tasks coming soon..." with an animated Warli drummer. Background music plays while the app is on screen. Requires Android 6 or newer. Version 1.4.
 
 ## Download
 
