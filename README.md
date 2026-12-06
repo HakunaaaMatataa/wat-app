@@ -27,7 +27,19 @@ A home page with a circle of Warli dancers in motion, followed by ten tasks with
 9. Join the dots to make shapes
 10. Count the corners
 
-The last page shows "More tasks coming soon..." with an animated Warli drummer. Background music plays while the app is on screen. Requires Android 6 or newer. Version 1.4.
+The last page shows "More tasks coming soon..." with an animated Warli drummer. Background music plays while the app is on screen. Requires Android 6 or newer. Version 1.5.
+
+## Teacher mode
+
+For use in classroom studies. Press and hold the words "Powered by: HakunaMatata" on the home page for about two seconds to open the teacher panel.
+
+1. Enter an anonymous child code (for example S01, never a name) and tap **Start session**. A small green dot shows that the session is being recorded.
+2. The child uses the app as usual. For each task the app records the time spent and each smiling or sad face shown.
+3. Tap **End session** when done. Use **Share raw log** or **Share summary** to send the table (tab-separated text, which pastes into Excel or Google Sheets) by email or WhatsApp.
+
+Nothing is recorded unless a session is started. Data stays on the phone and the app uses no internet or permissions. Deleting the app or its data removes the log, so share it after each session.
+
+The summary counts feedback events (each face shown), not completed tasks. For multi-step tasks and for tracing, each step or pen lift can show a face.
 
 ## Download
 
