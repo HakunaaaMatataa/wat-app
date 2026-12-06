@@ -86,6 +86,19 @@ button.small{padding:8px 16px;font-size:15px;flex-shrink:0}
 #face8{top:14%}#face12{top:22%}
 .grow{cursor:pointer;fill:var(--saffron)}.grow.got{fill:#2e7d32}
 </style>
+<style>
+[hidden]{display:none!important}
+#home footer{padding:6px 12px}
+#tdot{position:fixed;top:6px;right:8px;width:11px;height:11px;border-radius:50%;background:#2e9d46;opacity:.75;z-index:40;pointer-events:none}
+#tp{position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 16px;overflow:auto}
+#tp>*{width:100%;max-width:520px}
+#tp .tnote{font-size:15px;text-align:center}
+#tp .trow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#tp input,#tp textarea{-webkit-user-select:text;user-select:text;font:17px system-ui,sans-serif;border:2px solid var(--navy);border-radius:12px;padding:10px 12px;color:var(--ink)}
+#tp input{flex:1;min-width:140px;text-transform:uppercase}
+#tp textarea{height:160px;font:12px monospace}
+#tstatus{text-align:center;font-weight:600}
+</style>
 </head>
 <body>
 
@@ -693,6 +706,97 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   resetMatch();resetTrace();resetFriend();resetHut();resetHunt();resetMore();type(b.dataset.go==='p4');ringRun(b.dataset.go==='home');
 });
 restPen();
+</script>
+<div id="tdot" hidden></div>
+<div id="tp" hidden role="dialog" aria-label="Teacher panel">
+  <h2>Teacher panel</h2>
+  <p class="tnote">Use a code such as S01, never the child's name. The data stays on this phone until you share or delete it.</p>
+  <div id="tstatus"></div>
+  <div class="trow" id="tstart"><input id="tcode" maxlength="12" placeholder="Child code" autocomplete="off" autocapitalize="characters"><button id="tbegin">Start session</button></div>
+  <div class="trow" id="tstop"><button id="tend">End session</button></div>
+  <div class="trow"><button class="alt" id="traw">Share raw log</button><button class="alt" id="tsum">Share summary</button></div>
+  <textarea id="tout" readonly hidden></textarea>
+  <div class="trow"><button class="alt" id="twipe">Delete all data</button><button id="tclose">Close</button></div>
+</div>
+<script>
+/* Teacher mode: anonymous session log (kept on this phone only) */
+(()=>{
+const KEY='wat_log_v1';
+const TASKS={p2:[1,'Match the square'],p3:[2,'Trace the circle'],t1:[3,'Make a Warli person'],t2:[4,'Trace the hut'],t3:[5,'Find the triangles'],t4:[6,'Finish the pattern'],t5:[7,'Sort into baskets'],t6:[8,'Order the trees'],t7:[9,'Join the dots'],t8:[10,'Count the corners']};
+let mem={session:null,events:[]},cur=null,paused=null,wipeArmed=false;
+try{const v=localStorage.getItem(KEY);if(v)mem=JSON.parse(v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
+const p2=n=>String(n).padStart(2,'0');
+const stamp=t=>{const d=new Date(t);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
+const sid=t=>{const d=new Date(t);return `${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}`};
+function log(type,val,ms){if(!mem.session||!cur)return;mem.events.push([mem.session.id,mem.session.code,Date.now(),TASKS[cur.id][0],type,val,ms]);save()}
+function leave(){if(cur){log('leave','',Date.now()-cur.start);cur=null}}
+function enter(id){leave();if(TASKS[id]&&mem.session){cur={id,start:Date.now()};log('enter','',0)}}
+const baseShow=showFace;
+showFace=function(el,happy){
+  try{if(cur&&mem.session){const pg=el.closest('.page');if(pg&&pg.id===cur.id)log('feedback',happy?1:0,Date.now()-cur.start)}}catch(e){}
+  return baseShow(el,happy);
+};
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>enter(document.querySelector('.page.on').id)));
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(cur){paused=cur.id;leave()}}
+  else if(paused){const id=paused;paused=null;if(document.querySelector('.page.on').id===id)enter(id)}
+});
+const tname=n=>Object.values(TASKS).find(t=>t[0]===n)[1];
+function raw(){
+  const rows=[['session_id','child_code','timestamp','task_no','task','event','smile_1_sad_0','ms_since_task_start']];
+  mem.events.forEach(e=>rows.push([e[0],e[1],stamp(e[2]),e[3],tname(e[3]),e[4],e[5],e[6]]));
+  return rows.map(r=>r.join('\t')).join('\n');
+}
+function summary(){
+  const g=new Map();
+  mem.events.forEach(e=>{
+    const k=e[0]+'|'+e[1]+'|'+e[3];
+    if(!g.has(k))g.set(k,{s:e[0],c:e[1],n:e[3],v:0,f:0,h:0,first:'',t:0});
+    const o=g.get(k);
+    if(e[4]==='enter')o.v++;
+    if(e[4]==='feedback'){o.f++;if(e[5]===1){o.h++;if(o.first==='')o.first=Math.round(e[6]/100)/10}}
+    if(e[4]==='leave')o.t+=e[6];
+  });
+  const rows=[['session_id','child_code','task_no','task','visits','feedback_events','smiles','sad_faces','smile_percent','first_smile_s','time_on_task_s']];
+  [...g.values()].forEach(o=>rows.push([o.s,o.c,o.n,tname(o.n),o.v,o.f,o.h,o.f-o.h,o.f?Math.round(100*o.h/o.f):'',o.first,Math.round(o.t/100)/10]));
+  return rows.map(r=>r.join('\t')).join('\n');
+}
+const $t=id=>document.getElementById(id);
+function refresh(){
+  const s=mem.session;
+  $t('tstatus').textContent=(s?`Recording: ${s.code} (since ${stamp(s.start)})`:'Not recording')+` · ${mem.events.length} events stored`;
+  $t('tstart').hidden=!!s;$t('tstop').hidden=!s;$t('tdot').hidden=!s;
+  $t('twipe').textContent='Delete all data';wipeArmed=false;
+}
+function send(name,text){
+  let ok=false;
+  try{if(window.WATBridge)ok=WATBridge.share(name,text)}catch(e){}
+  if(!ok){
+    $t('tout').hidden=false;$t('tout').value=text;$t('tout').focus();$t('tout').select();
+    if(!window.WATBridge){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/tab-separated-values'}));a.download=name+'.tsv';a.click()}catch(e){}}
+  }
+}
+const day=()=>sid(Date.now()).slice(0,8);
+$t('tbegin').onclick=()=>{
+  const c=$t('tcode').value.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,12);
+  if(!c){$t('tcode').focus();return}
+  mem.session={id:sid(Date.now()),code:c,start:Date.now()};save();$t('tcode').value='';refresh();
+};
+$t('tend').onclick=()=>{leave();mem.session=null;save();refresh()};
+$t('traw').onclick=()=>send('WAT-raw-log-'+day(),raw());
+$t('tsum').onclick=()=>send('WAT-summary-'+day(),summary());
+$t('twipe').onclick=()=>{
+  if(!wipeArmed){wipeArmed=true;$t('twipe').textContent='Tap again to delete';return}
+  leave();mem={session:null,events:[]};save();$t('tout').hidden=true;refresh();
+};
+$t('tclose').onclick=()=>{$t('tp').hidden=true;$t('tout').hidden=true};
+const ft=document.querySelector('#home footer');let timer;
+ft.addEventListener('pointerdown',()=>{timer=setTimeout(()=>{refresh();$t('tp').hidden=false},1500)});
+['pointerup','pointerleave','pointercancel'].forEach(e=>ft.addEventListener(e,()=>clearTimeout(timer)));
+refresh();
+window.WATLog={raw,summary,get mem(){return mem}};
+})();
 </script>
 </body>
 </html>

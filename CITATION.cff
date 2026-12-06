@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
 title: "WAT: an Android app with ten Warli art tasks for fine motor skills and geometrical concepts"
-version: "1.4"
+version: "1.5"
 doi: "10.5281/zenodo.24810631"
 repository-code: "https://github.com/HakunaaaMatataa/wat-app"
 abstract: "Part of the Indian Knowledge Systems (IKS) project 'Effect of Warli-Art on Enhancing Fine Motor Skills and Learning of Geometrical Concepts among Students with Intellectual Disabilities'."

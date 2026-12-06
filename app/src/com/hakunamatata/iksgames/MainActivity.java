@@ -4,7 +4,9 @@ import android.app.Activity;
 import android.content.res.AssetFileDescriptor;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.content.Intent;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
 public class MainActivity extends Activity {
@@ -18,6 +20,8 @@ public class MainActivity extends Activity {
         WebView web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setTextZoom(100);
+        web.getSettings().setDomStorageEnabled(true);
+        web.addJavascriptInterface(new Bridge(), "WATBridge");
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
         try {
@@ -31,6 +35,27 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             android.util.Log.e("WAT", "Music could not be loaded", e);
             music = null;
+        }
+    }
+
+    // Lets the teacher panel share the session log as text (Gmail, WhatsApp, Drive...).
+    private class Bridge {
+        @JavascriptInterface
+        public boolean share(final String name, final String text) {
+            try {
+                final Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_SUBJECT, name);
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        startActivity(Intent.createChooser(i, "Share"));
+                    }
+                });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
         }
     }
 
